@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 
 const output = new URL('../qa/fixtures/', import.meta.url);
@@ -49,14 +49,20 @@ rotatedPage.drawText('Rotated page fixture — 90 degrees', { x: 48, y: 720, siz
 await save('rotated-page.pdf', rotated);
 
 const imageHeavy = await PDFDocument.create();
-// Small transparent PNG; repeated across pages to exercise raster rendering without a large fixture.
-const pixel = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p8sAAAAASUVORK5CYII='), (char) => char.charCodeAt(0));
-const png = await imageHeavy.embedPng(pixel);
+// Reuse a deterministic raster scan across pages to exercise image-heavy rendering and export.
+const scanBytes = new Uint8Array(await readFile(new URL('scanned-document.png', output)));
+const scan = await imageHeavy.embedPng(scanBytes);
 for (let i = 0; i < 5; i += 1) {
   const page = imageHeavy.addPage([612, 792]);
-  page.drawImage(png, { x: 30, y: 30, width: 552, height: 732 });
+  page.drawImage(scan, { x: 0, y: 0, width: 612, height: 792 });
 }
 await save('image-heavy-5-pages.pdf', imageHeavy);
+
+const scanned = await PDFDocument.create();
+const scannedPage = scanned.addPage([612, 792]);
+const scannedImage = await scanned.embedPng(scanBytes);
+scannedPage.drawImage(scannedImage, { x: 0, y: 0, width: 612, height: 792 });
+await save('scanned-page.pdf', scanned);
 
 const form = await PDFDocument.create();
 const formPage = form.addPage([612, 792]);
