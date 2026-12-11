@@ -11,9 +11,12 @@ export const MAX_PDF_BYTES = 100 * 1024 * 1024;
 export const MAX_PDF_PAGES = 200;
 export const MAX_EXPORT_IMAGE_PAGES = 30;
 export const MAX_EXPORT_IMAGE_PIXELS = 30_000_000;
+export const MAX_EXPORT_IMAGE_PAGE_PIXELS = 12_000_000;
+export const MAX_EXPORT_IMAGE_EDGE = 6_000;
 export const MAX_OPERATION_OUTPUT_BYTES = 100 * 1024 * 1024;
 export const MAX_COMPRESS_PIXELS = 120_000_000;
-export type PagePreview = { pageNumber: number; thumbnail: string };
+export type PagePreview = { pageNumber: number; thumbnail: string; widthPoints: number; heightPoints: number };
+export type PageImageEstimate = { width: number; height: number; pixels: number; effectiveDpi: number; scale: number };
 export type PageArrangement = { originalIndex: number; rotation: number };
 export type PageOrientation = 'auto' | 'portrait' | 'landscape';
 export type PageSizing = 'fit' | 'a4';
@@ -100,7 +103,7 @@ export async function createPagePreviews(file: File, maxWidth = 180): Promise<Pa
       const thumbnail = canvas.toDataURL('image/jpeg', 0.78);
       canvas.width = 0;
       canvas.height = 0;
-      previews.push({ pageNumber, thumbnail });
+      previews.push({ pageNumber, thumbnail, widthPoints: baseViewport.width, heightPoints: baseViewport.height });
       page.cleanup();
     }
     return previews;
@@ -295,11 +298,27 @@ export async function compressPdfRasterized(file: File, dpi: number, quality: nu
   }
 }
 
-export async function exportPagesAsZip(file: File, selectedPages: number[], format: 'jpg' | 'png', onProgress: (value: number) => void, signal?: AbortSignal): Promise<Blob> {
+export function estimatePageImage(widthPoints: number, heightPoints: number, dpi: number): PageImageEstimate {
+  const requestedScale = dpi / 72;
+  const edgeScale = MAX_EXPORT_IMAGE_EDGE / Math.max(widthPoints, heightPoints);
+  const pixelScale = Math.sqrt(MAX_EXPORT_IMAGE_PAGE_PIXELS / (widthPoints * heightPoints));
+  let scale = Math.min(requestedScale, edgeScale, pixelScale);
+  let width = Math.ceil(widthPoints * scale);
+  let height = Math.ceil(heightPoints * scale);
+  while (width > MAX_EXPORT_IMAGE_EDGE || height > MAX_EXPORT_IMAGE_EDGE || width * height > MAX_EXPORT_IMAGE_PAGE_PIXELS) {
+    scale *= 0.999;
+    width = Math.ceil(widthPoints * scale);
+    height = Math.ceil(heightPoints * scale);
+  }
+  return { width, height, pixels: width * height, effectiveDpi: scale * 72, scale };
+}
+
+export async function exportPagesAsZip(file: File, selectedPages: number[], format: 'jpg' | 'png', dpi: number, onProgress: (value: number) => void, signal?: AbortSignal): Promise<Blob> {
   if (!selectedPages.length) throw new Error('Select at least one page to export.');
   const bytes = await readPdfBytes(file);
   const pdfDocument = await pdfjsLib.getDocument({ data: bytes }).promise;
   try {
+    if (pdfDocument.numPages > MAX_PDF_PAGES) throw new Error(`This PDF exceeds the ${MAX_PDF_PAGES}-page browser limit.`);
     const uniquePages = [...new Set(selectedPages)].sort((a, b) => a - b);
     if (uniquePages.length > MAX_EXPORT_IMAGE_PAGES) {
       throw new Error(`Export up to ${MAX_EXPORT_IMAGE_PAGES} pages at a time to keep browser memory use predictable.`);
@@ -310,8 +329,12 @@ export async function exportPagesAsZip(file: File, selectedPages: number[], form
       throwIfAborted(signal);
       const page = await pdfDocument.getPage(pageNumber);
       const base = page.getViewport({ scale: 1 });
-      const scale = boundedCanvasScale(base.width, base.height, 1.5, 6000, 12_000_000);
-      estimatedPixels += Math.ceil(base.width * scale) * Math.ceil(base.height * scale);
+      const estimate = estimatePageImage(base.width, base.height, dpi);
+      if (estimate.effectiveDpi < dpi - 0.5) {
+        page.cleanup();
+        throw new Error(`Page ${pageNumber} exceeds the safe image size at ${dpi} DPI. Choose a lower resolution.`);
+      }
+      estimatedPixels += estimate.pixels;
       page.cleanup();
       if (estimatedPixels > MAX_EXPORT_IMAGE_PIXELS) {
         throw new Error('These pages would create too many image pixels for reliable browser processing. Select fewer pages.');
@@ -323,8 +346,8 @@ export async function exportPagesAsZip(file: File, selectedPages: number[], form
       const pageNumber = uniquePages[index];
       const page = await pdfDocument.getPage(pageNumber);
       const baseViewport = page.getViewport({ scale: 1 });
-      const scale = boundedCanvasScale(baseViewport.width, baseViewport.height, 1.5, 6000, 12_000_000);
-      const viewport = page.getViewport({ scale });
+      const estimate = estimatePageImage(baseViewport.width, baseViewport.height, dpi);
+      const viewport = page.getViewport({ scale: estimate.scale });
       const canvas = globalThis.document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
