@@ -15,6 +15,7 @@ export const MAX_EXPORT_IMAGE_PAGE_PIXELS = 12_000_000;
 export const MAX_EXPORT_IMAGE_EDGE = 6_000;
 export const MAX_OPERATION_OUTPUT_BYTES = 100 * 1024 * 1024;
 export const MAX_COMPRESS_PIXELS = 120_000_000;
+export const MAX_COMPRESS_PAGE_PIXELS = 12_000_000;
 export type PagePreview = { pageNumber: number; thumbnail: string; widthPoints: number; heightPoints: number };
 export type PageImageEstimate = { width: number; height: number; pixels: number; effectiveDpi: number; scale: number };
 export type PageArrangement = { originalIndex: number; rotation: number };
@@ -237,12 +238,12 @@ function canvasJpegBytes(canvas: HTMLCanvasElement, quality: number): Uint8Array
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, format: 'jpg' | 'png'): Promise<Blob> {
+function canvasToBlob(canvas: HTMLCanvasElement, format: 'jpg' | 'png', quality = 0.92): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
       else reject(new Error('Your browser could not encode this page image.'));
-    }, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.92);
+    }, format === 'jpg' ? 'image/jpeg' : 'image/png', quality);
   });
 }
 
@@ -256,7 +257,12 @@ export async function compressPdfRasterized(file: File, dpi: number, quality: nu
       throwIfAborted(signal);
       const page = await source.getPage(pageNumber);
       const base = page.getViewport({ scale: 1 });
-      const scale = boundedCanvasScale(base.width, base.height, dpi / 72, 5000, 8_000_000);
+      const requestedScale = dpi / 72;
+      const scale = boundedCanvasScale(base.width, base.height, requestedScale, 6000, MAX_COMPRESS_PAGE_PIXELS);
+      if (scale < requestedScale - 0.001) {
+        page.cleanup();
+        throw new Error(`Page ${pageNumber} exceeds the safe render size at ${dpi} DPI. Choose a lower quality setting.`);
+      }
       estimatedPixels += Math.ceil(base.width * scale) * Math.ceil(base.height * scale);
       page.cleanup();
       if (estimatedPixels > MAX_COMPRESS_PIXELS) {
@@ -268,7 +274,7 @@ export async function compressPdfRasterized(file: File, dpi: number, quality: nu
       throwIfAborted(signal);
       const page = await source.getPage(pageNumber);
       const originalViewport = page.getViewport({ scale: 1 });
-      const scale = boundedCanvasScale(originalViewport.width, originalViewport.height, dpi / 72, 5000, 8_000_000);
+      const scale = boundedCanvasScale(originalViewport.width, originalViewport.height, dpi / 72, 6000, MAX_COMPRESS_PAGE_PIXELS);
       const viewport = page.getViewport({ scale });
       const canvas = document.createElement('canvas');
       canvas.width = Math.ceil(viewport.width);
@@ -278,7 +284,8 @@ export async function compressPdfRasterized(file: File, dpi: number, quality: nu
       context.fillStyle = '#ffffff';
       context.fillRect(0, 0, canvas.width, canvas.height);
       await renderPage(page, { canvasContext: context, viewport, background: '#ffffff' }, signal);
-      const jpeg = await output.embedJpg(canvasJpegBytes(canvas, quality));
+      const jpegBlob = await canvasToBlob(canvas, 'jpg', quality);
+      const jpeg = await output.embedJpg(new Uint8Array(await jpegBlob.arrayBuffer()));
       const outputPage = output.addPage([originalViewport.width, originalViewport.height]);
       outputPage.drawImage(jpeg, { x: 0, y: 0, width: originalViewport.width, height: originalViewport.height });
       canvas.width = 0;
