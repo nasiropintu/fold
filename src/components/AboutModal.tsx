@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X, Heart, ExternalLink, Sparkles, Bot, Code2, ShieldCheck } from 'lucide-react';
+import { APP_VERSION } from '../lib/appInfo';
 
 interface AboutModalProps {
   isOpen: boolean;
@@ -136,6 +137,22 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
           </div>
         </div>
 
+        <div className="about-section about-release-card">
+          <div className="about-section-label">FOLD · VERSION {APP_VERSION} · WEB PREVIEW</div>
+          <p className="about-narrative">
+            Fold is a free PDF workspace in active development. The web edition processes supported files on this device. Android and Windows native editions are planned and are not released yet.
+          </p>
+          <div className="about-section-label">WHAT'S NEW IN THIS PREVIEW</div>
+          <ul className="release-notes-list">
+            <li>PDF tools for organizing, converting, scanning, and exporting documents.</li>
+            <li>Local processing for supported workflows; temporary browser storage may be used during a task.</li>
+            <li>Android and Windows native support is in the feasibility and product-planning stage.</li>
+          </ul>
+          <a className="release-notes-link" href="https://github.com/nasiropintu/fold/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">
+            Read the full changelog <ExternalLink size={12} />
+          </a>
+        </div>
+
         {/* Verified Social Links */}
         <div className="about-section">
           <div className="about-section-label">CONNECT WITH NASIRPINTU</div>
@@ -193,7 +210,7 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
             OPEN-SOURCE COMMUNITY CREDITS
           </div>
           <p className="about-narrative">
-            Fold runs 100% locally on your machine with zero server costs, built on the shoulders of these open-source giants:
+            Fold uses open-source libraries for document processing and interface features. See the project license and dependency notices for full terms:
           </p>
           <div className="oss-grid">
             {openSourceCredits.map((oss) => (
@@ -212,7 +229,7 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
         <div className="about-modal-footer">
           <ShieldCheck size={14} className="privacy-badge-icon" />
           <span>
-            <strong>Privacy Guarantee:</strong> All document processing stays strictly in your browser. Zero uploads. Zero telemetry.
+            <strong>Privacy:</strong> Supported document workflows run locally in this web preview. Fold does not require an account. Review the privacy policy before a native release; no native binaries are currently available.
           </span>
         </div>
       </div>

@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import Home from './features/Home';
 import AboutModal from './components/AboutModal';
+import { APP_VERSION } from './lib/appInfo';
 
 const MergeTool = lazy(() => import('./features/MergeTool'));
 const SplitTool = lazy(() => import('./features/SplitTool'));
@@ -325,7 +326,7 @@ export default function App() {
         </button>
 
         <div className="sidebar-footer">
-          <span className="status-dot" /> FREE TOOLKIT <span className="footer-version">MVP · 01</span>
+          <span className="status-dot" /> FREE TOOLKIT <span className="footer-version">v{APP_VERSION}</span>
         </div>
       </aside>
 

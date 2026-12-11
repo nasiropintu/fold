@@ -72,6 +72,8 @@ Compression and page-image export can be cancelled during rendering. Compression
 
 Use `pnpm install`, `pnpm dev`, and `pnpm build`.
 
+The current release notes are in [`CHANGELOG.md`](./CHANGELOG.md). The Windows Tauri installer is built and tested locally; GitHub Actions builds it on updates and publishes it to GitHub Releases for matching version tags. The web/PWA deploys to GitHub Pages from `main`. See [`RELEASING.md`](./RELEASING.md) for version and tag rules and [`PROFESSIONAL_DEVELOPMENT_PLAN.md`](./PROFESSIONAL_DEVELOPMENT_PLAN.md) for Android work and remaining release gates. The current Windows installer is unsigned.
+
 ---
 
 ## License
