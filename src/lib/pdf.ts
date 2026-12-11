@@ -1,6 +1,23 @@
 import { degrees, PDFCheckBox, PDFDocument, PDFDropdown, PDFRadioGroup, PDFTextField, PageSizes, rgb, StandardFonts } from 'pdf-lib';
 import * as pdfjsLib from 'pdfjs-dist';
 import JSZip from 'jszip';
+import {
+  estimatePageImage,
+  MAX_EXPORT_IMAGE_PAGES,
+  MAX_EXPORT_IMAGE_PIXELS,
+  parsePageRanges,
+} from './pdfQuality';
+
+export {
+  estimatePageImage,
+  formatBytes,
+  MAX_EXPORT_IMAGE_EDGE,
+  MAX_EXPORT_IMAGE_PAGE_PIXELS,
+  MAX_EXPORT_IMAGE_PAGES,
+  MAX_EXPORT_IMAGE_PIXELS,
+  parsePageRanges,
+  type PageImageEstimate,
+} from './pdfQuality';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
@@ -9,15 +26,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
 
 export const MAX_PDF_BYTES = 100 * 1024 * 1024;
 export const MAX_PDF_PAGES = 200;
-export const MAX_EXPORT_IMAGE_PAGES = 30;
-export const MAX_EXPORT_IMAGE_PIXELS = 30_000_000;
-export const MAX_EXPORT_IMAGE_PAGE_PIXELS = 12_000_000;
-export const MAX_EXPORT_IMAGE_EDGE = 6_000;
 export const MAX_OPERATION_OUTPUT_BYTES = 100 * 1024 * 1024;
 export const MAX_COMPRESS_PIXELS = 120_000_000;
 export const MAX_COMPRESS_PAGE_PIXELS = 12_000_000;
 export type PagePreview = { pageNumber: number; thumbnail: string; widthPoints: number; heightPoints: number };
-export type PageImageEstimate = { width: number; height: number; pixels: number; effectiveDpi: number; scale: number };
 export type PageArrangement = { originalIndex: number; rotation: number };
 export type PageOrientation = 'auto' | 'portrait' | 'landscape';
 export type PageSizing = 'fit' | 'a4';
@@ -50,12 +62,6 @@ async function renderPage(
   } finally {
     signal?.removeEventListener('abort', cancel);
   }
-}
-
-export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 export function validatePdfFile(file: File): void {
@@ -139,23 +145,6 @@ export async function mergePdfs(files: File[]): Promise<Uint8Array> {
     pages.forEach((page) => output.addPage(page));
   }
   return output.save();
-}
-
-export function parsePageRanges(value: string, pageCount: number): number[] {
-  if (!value.trim()) throw new Error('Enter one or more page numbers or ranges.');
-  const pages = new Set<number>();
-  for (const rawPart of value.split(',')) {
-    const part = rawPart.trim();
-    const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part);
-    if (!match) throw new Error(`“${part}” is not a valid page number or range. Try 1-3, 5.`);
-    const start = Number(match[1]);
-    const end = Number(match[2] ?? match[1]);
-    if (start < 1 || end < 1 || start > pageCount || end > pageCount || end < start) {
-      throw new Error(`Page range “${part}” is outside this PDF's 1–${pageCount} pages.`);
-    }
-    for (let page = start; page <= end; page += 1) pages.add(page - 1);
-  }
-  return [...pages].sort((a, b) => a - b);
 }
 
 export async function exportSelectedPages(file: File, indices: number[]): Promise<Uint8Array> {
@@ -303,21 +292,6 @@ export async function compressPdfRasterized(file: File, dpi: number, quality: nu
   } finally {
     await source.destroy();
   }
-}
-
-export function estimatePageImage(widthPoints: number, heightPoints: number, dpi: number): PageImageEstimate {
-  const requestedScale = dpi / 72;
-  const edgeScale = MAX_EXPORT_IMAGE_EDGE / Math.max(widthPoints, heightPoints);
-  const pixelScale = Math.sqrt(MAX_EXPORT_IMAGE_PAGE_PIXELS / (widthPoints * heightPoints));
-  let scale = Math.min(requestedScale, edgeScale, pixelScale);
-  let width = Math.ceil(widthPoints * scale);
-  let height = Math.ceil(heightPoints * scale);
-  while (width > MAX_EXPORT_IMAGE_EDGE || height > MAX_EXPORT_IMAGE_EDGE || width * height > MAX_EXPORT_IMAGE_PAGE_PIXELS) {
-    scale *= 0.999;
-    width = Math.ceil(widthPoints * scale);
-    height = Math.ceil(heightPoints * scale);
-  }
-  return { width, height, pixels: width * height, effectiveDpi: scale * 72, scale };
 }
 
 export async function exportPagesAsZip(file: File, selectedPages: number[], format: 'jpg' | 'png', dpi: number, onProgress: (value: number) => void, signal?: AbortSignal): Promise<Blob> {

@@ -5,6 +5,7 @@ Run `node scripts/create-fixtures.mjs` to regenerate the local fixtures under `q
 ## Current baseline
 
 - `pnpm build` passes with TypeScript and Vite (Vite 6.4.5 resolved from the declared `^6.0.5` range).
+- `pnpm test` runs the dependency-free Node test suite for page-range parsing, export-resolution estimates and their size limits, invalid estimate inputs, and byte formatting. GitHub Pages runs these checks before building or deploying.
 - The production build still warns that `src/lib/pdf.ts` produces a roughly 909 kB minified chunk; the PDF.js worker is roughly 1.38 MB before transfer compression.
 - Fixture generation completed and each generated PDF begins with a `%PDF-` signature. The malformed fixture is intentionally invalid after its header.
 - Cross-viewer output checks, device memory checks, and the encrypted fixture remain pending; this is not a release sign-off.
@@ -25,3 +26,5 @@ For valid fixtures, run each applicable tool and open the output in two independ
 An encrypted fixture is not generated because `pdf-lib` does not create password-protected PDFs. Add one from a trusted local PDF tool when available; use a disposable document with no personal data. Verify a clear password-protected-file error until password entry is implemented.
 
 Large-file and memory behavior still needs device-specific runs. Do not treat the small image-heavy fixture as evidence for near-device-limit performance.
+
+Automated checks verify resolution math and safe canvas bounds; they do not measure rendered pixel fidelity. For a visual quality sign-off, export the same text-and-fine-line fixture at 150, 220, and 300 DPI, then compare output dimensions and inspect the ZIP images at 100% zoom. Record browser, OS, source page dimensions, selected DPI, and resulting image dimensions. A run fails if the app silently emits a lower effective DPI than selected.
