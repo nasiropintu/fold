@@ -16,7 +16,7 @@ export default function ExportImagesTool() {
   const { pages, loading, error: previewError } = usePdfPreview(file);
   const [selected, setSelected] = useState<number[]>([]);
   const [format, setFormat] = useState<'jpg' | 'png'>('png');
-  const [dpi, setDpi] = useState<150 | 300>(300);
+  const [dpi, setDpi] = useState<150 | 220 | 300>(300);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number>();
   const [error, setError] = useState('');
@@ -125,8 +125,9 @@ export default function ExportImagesTool() {
         <div className="export-controls">
           <label className="form-field format-field">
             <span>Resolution</span>
-            <select disabled={busy} value={dpi} onChange={(event) => setDpi(Number(event.target.value) as 150 | 300)}>
+            <select disabled={busy} value={dpi} onChange={(event) => setDpi(Number(event.target.value) as 150 | 220 | 300)}>
               <option value={150}>150 DPI · screen</option>
+              <option value={220}>220 DPI · standard</option>
               <option value={300}>300 DPI · print</option>
             </select>
           </label>

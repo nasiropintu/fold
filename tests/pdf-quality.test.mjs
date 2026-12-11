@@ -29,6 +29,15 @@ test('page image estimate preserves requested DPI when within safe output limits
   assert.equal(estimate.pixels, estimate.width * estimate.height);
 });
 
+test('screen, standard, and print resolutions each retain their selected DPI', () => {
+  for (const dpi of [150, 220, 300]) {
+    const estimate = estimatePageImage(612, 792, dpi);
+    assert.ok(Math.abs(estimate.effectiveDpi - dpi) < 0.01);
+    assert.ok(estimate.width >= Math.floor(612 * dpi / 72));
+    assert.ok(estimate.height >= Math.floor(792 * dpi / 72));
+  }
+});
+
 test('page image estimate enforces the edge and per-page pixel ceilings', () => {
   for (const [width, height, dpi] of [[612, 792, 600], [20_000, 20_000, 300], [20_000, 200, 300]]) {
     const estimate = estimatePageImage(width, height, dpi);
