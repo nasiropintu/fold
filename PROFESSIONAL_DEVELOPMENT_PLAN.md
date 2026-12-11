@@ -29,7 +29,7 @@ Ship a **curated, tested native tool set** first. Keep the web edition available
 - The app's file and camera interactions call browser APIs directly. Android document-provider URIs, app lifecycle, camera access, and save/share flows need native adapters.
 - `src/lib/pdf.ts` is about 800 lines and mixes file validation, document operations, rendering, limits, and download behavior. That makes platform and memory changes harder to isolate.
 - Automated coverage is mostly sizing logic. There are no broad feature integration tests, native UI tests, upgrade/uninstall tests, or a release platform matrix.
-- The About modal has no in-app version/changelog navigation and uses fixed claims such as “strictly in your browser.” Those claims need to remain accurate in a native app and after future architectural changes.
+- The About modal now shows the package version, changelog link, platform availability, and selected credits. A full privacy policy, dynamic per-version “What's New” experience, and complete transitive attribution/licensing report are still outstanding.
 - `qa/README.md` still identifies independent-viewer, non-Chromium, real-document, encrypted-fixture, and device-memory checks as pending.
 - The 24-tool breadth is not matched by equal evidence. Security-sensitive and reconstruction claims need higher proof standards than simple page conversion.
 
@@ -159,7 +159,7 @@ Extend the current modal into a proper About/Help area with:
 - Windows: CI currently produces an unsigned x64 NSIS `.exe`; add code signing before stable public distribution. Produce MSI only if a real managed-deployment need is confirmed. Tauri supports MSI and NSIS installer builds on Windows. [Tauri Windows installer](https://v2.tauri.app/distribute/windows-installer/)
 - Android: internal signed APKs for device testing; publish an AAB only after a distribution/store decision and signing setup. [Tauri Android/Google Play](https://v2.tauri.app/distribute/google-play/)
 - Updates: use signed desktop updater bundles only after key custody, rollback, staged rollout, and user-facing release notes are ready. Android updates use the chosen distribution channel; do not build an unofficial background installer.
-- Documentation to maintain: `README.md` (product/install), `ARCHITECTURE.md` (boundaries/ADRs), `CONTRIBUTING.md` (branch/test/changelog rules), `CHANGELOG.md`, `PRIVACY.md`, `SECURITY.md`, and `THIRD_PARTY_NOTICES.md`.
+- Documentation to maintain: `README.md` (product/install), `HANDOVER.md` (current state/standing rules), `AGENTS.md` (repository rules), `ARCHITECTURE.md` (boundaries/ADRs), `CONTRIBUTING.md` (branch/test/changelog rules), `CHANGELOG.md`, `PRIVACY.md`, `SECURITY.md`, and `THIRD_PARTY_NOTICES.md`.
 - Protect `main`: required CI checks, reviewed changes, no release directly from an unvalidated working tree, and a tested way to roll back a bad release.
 
 ## 9. Explicitly out of scope for the first release
@@ -173,7 +173,7 @@ Extend the current modal into a proper About/Help area with:
 ## 10. Immediate next actions
 
 1. Push the workflow and versioning changes to `main`; confirm the Pages deploy and Windows installer artifact both complete successfully.
-2. Push the matching `v0.2.0` tag to create the GitHub Release with its installer asset; the release date and notes are recorded in `CHANGELOG.md`.
+2. Push the matching `v0.2.1` tag to create the GitHub Release with its installer asset; the release date and notes are recorded in `CHANGELOG.md`.
 3. Begin Android Tauri setup and repeat the user-picked PDF open, render, cancel, and save proof on a physical device.
 4. Add Windows code signing and validate clean install, upgrade, rollback, offline launch, and uninstall before calling the Windows distribution a stable release.
 

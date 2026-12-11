@@ -4,6 +4,20 @@ All notable user-facing changes to Fold are recorded here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+- Replaced scaffold desktop and platform icons with the Fold brand mark.
+- Corrected About copy to reflect the available Windows preview and unreleased Android app.
+- Clarified creator-led AI assistance and corrected selected open-source attributions.
+
+### Added
+- Third-party notices for direct JavaScript dependencies and their declared licenses.
+- Project handover and persistent release/content review rules.
+
+### Known limitations
+- Windows installer is unsigned; Android native build and full transitive SBOM are still pending.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

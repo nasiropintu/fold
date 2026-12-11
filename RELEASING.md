@@ -13,7 +13,7 @@
 3. Add the release date and user-visible changes under that version in `CHANGELOG.md`.
 4. Run `pnpm version:check` and review the web and Windows build workflows.
 5. Commit and push the version update to `main`; confirm the Pages deployment and Windows installer workflow succeed.
-6. Create and push the matching tag, currently `v0.2.0`. The tag must match all three app versions and the changelog must have a `YYYY-MM-DD` release date.
+6. Create and push the matching tag, currently `v0.2.1`. The tag must match all three app versions and the changelog must have a `YYYY-MM-DD` release date.
 7. Confirm the GitHub Release contains the generated `*-setup.exe` installer.
 
 The About page reads its displayed version from `package.json`. The release check prevents the package, Tauri, Cargo, tag, and changelog versions from silently drifting apart.

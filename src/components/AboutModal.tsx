@@ -55,7 +55,7 @@ const socialLinks = [
 ];
 
 const aiCollaborators = [
-  { name: 'Gemini', provider: 'Google DeepMind', role: 'Architecture & Agentic Workflows' },
+  { name: 'Gemini', provider: 'Google', role: 'Planning & analysis assistance' },
   { name: 'Manus', provider: 'Manus AI', role: 'Autonomous Planning & Synthesis' },
   { name: 'ChatGPT', provider: 'OpenAI', role: 'Logic Optimization & Reasoning' },
   { name: 'DeepSeek', provider: 'DeepSeek', role: 'Algorithmic Engineering & Core Logic' },
@@ -66,16 +66,19 @@ const aiCollaborators = [
 const openSourceCredits = [
   { name: 'pdf-lib', author: 'Hopding', desc: 'In-browser PDF mutation, merging, splitting & extraction' },
   { name: 'PDF.js', author: 'Mozilla', desc: 'High-fidelity PDF page parsing and rasterization' },
-  { name: 'Tesseract.js', author: 'Naptha', desc: 'Client-side WebAssembly OCR and machine vision' },
-  { name: 'Pixelmatch', author: 'Mapbox', desc: 'Fast, pixel-level visual document difference engine' },
+  { name: 'Tesseract.js', author: 'Tesseract.js contributors', desc: 'Client-side WebAssembly OCR' },
+  { name: 'Pixelmatch', author: 'Volodymyr Agafonkin', desc: 'Pixel-level image comparison' },
   { name: 'SheetJS (xlsx)', author: 'SheetJS Community', desc: 'In-browser spreadsheet parsing and Excel workbook creation' },
-  { name: 'pdf-encrypt / decrypt', author: 'PDFSmaller', desc: 'Zero-dependency client-side AES-256 and RC4 password protection and decryption' },
+  { name: 'pdf-encrypt / decrypt', author: 'PDFSmaller.com', desc: 'Client-side PDF password encryption and decryption helpers' },
   { name: 'docx', author: 'Dolan Miu & Community', desc: 'In-browser Microsoft Word (.docx) document generation and formatting' },
-  { name: 'mammoth.js', author: 'Michael Searle', desc: 'Client-side Word (.docx) AST parsing and raw text extraction' },
-  { name: 'React 19', author: 'Meta', desc: 'Component architecture and state primitives' },
+  { name: 'mammoth.js', author: 'Michael Williamson', desc: 'Client-side Word (.docx) document parsing' },
+  { name: 'React & React DOM', author: 'Meta', desc: 'User interface and rendering' },
   { name: 'Vite', author: 'Evan You & Community', desc: 'Lightning-fast frontend toolchain and packaging' },
   { name: 'JSZip', author: 'Stuk', desc: 'Client-side ZIP compression and asset packing' },
   { name: 'Lucide Icons', author: 'Lucide Community', desc: 'Clean, open-source user interface icons' },
+  { name: 'Workbox', author: 'Google', desc: 'Progressive web app service worker tools' },
+  { name: 'vite-plugin-pwa', author: 'Anthony Fu & contributors', desc: 'Vite integration for PWA builds' },
+  { name: 'Tauri', author: 'Tauri Project', desc: 'Native Windows application shell' },
 ];
 
 export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
@@ -119,7 +122,7 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
                 <span>NP</span>
               </div>
             )}
-            <div className="creator-avatar-badge" title="Creator Verified">
+            <div className="creator-avatar-badge" title="Creator profile">
               <Sparkles size={11} />
             </div>
           </div>
@@ -138,22 +141,22 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
         </div>
 
         <div className="about-section about-release-card">
-          <div className="about-section-label">FOLD · VERSION {APP_VERSION} · WEB PREVIEW</div>
+          <div className="about-section-label">FOLD · VERSION {APP_VERSION} · WEB + WINDOWS PREVIEW</div>
           <p className="about-narrative">
-            Fold is a free PDF workspace in active development. The web edition processes supported files on this device. Android and Windows native editions are planned and are not released yet.
+            Fold is a free PDF workspace. The web edition and Windows desktop preview process supported document tasks on this device. Android is not available yet.
           </p>
-          <div className="about-section-label">WHAT'S NEW IN THIS PREVIEW</div>
+          <div className="about-section-label">WHAT'S NEW</div>
           <ul className="release-notes-list">
-            <li>PDF tools for organizing, converting, scanning, and exporting documents.</li>
-            <li>Local processing for supported workflows; temporary browser storage may be used during a task.</li>
-            <li>Android and Windows native support is in the feasibility and product-planning stage.</li>
+            <li>Windows desktop installer with Fold branding.</li>
+            <li>Supported PDF work runs locally; temporary files may be used during a task.</li>
+            <li>Android native support is still in development.</li>
           </ul>
           <a className="release-notes-link" href="https://github.com/nasiropintu/fold/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">
             Read the full changelog <ExternalLink size={12} />
           </a>
         </div>
 
-        {/* Verified Social Links */}
+        {/* Creator's public profile links */}
         <div className="about-section">
           <div className="about-section-label">CONNECT WITH NASIRPINTU</div>
           <div className="social-links-grid">
@@ -177,17 +180,17 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
           </div>
         </div>
 
-        {/* The Human + AI Collaboration Suite */}
+        {/* Human-led project with AI-assisted development */}
         <div className="about-section">
           <div className="about-section-head">
             <div className="about-section-label">
               <Bot size={13} style={{ display: 'inline', marginRight: 6 }} />
-              AI AGENT COLLABORATION CREDITS
+              AI DEVELOPMENT ASSISTANCE
             </div>
             <span className="ai-sublabel">Human-Directed · Agent-Assisted</span>
           </div>
           <p className="about-narrative">
-            Every feature in this suite is conceived and architected by <strong>NasirPintu</strong>, engineered in active synergy with frontier artificial intelligence models and autonomous coding agents.
+            Fold is creator-led by <strong>NasirPintu</strong>. The tools listed below assisted with planning, analysis, or code generation at different stages; their providers do not maintain or endorse Fold.
           </p>
           <div className="ai-agents-grid">
             {aiCollaborators.map((ai) => (
@@ -210,7 +213,7 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
             OPEN-SOURCE COMMUNITY CREDITS
           </div>
           <p className="about-narrative">
-            Fold uses open-source libraries for document processing and interface features. See the project license and dependency notices for full terms:
+            Selected direct libraries used by Fold are listed below. See the third-party notices for declared licenses; the full transitive license inventory is still a release task.
           </p>
           <div className="oss-grid">
             {openSourceCredits.map((oss) => (
@@ -223,13 +226,16 @@ export default function AboutModal({ isOpen, onClose }: AboutModalProps) {
               </div>
             ))}
           </div>
+          <a className="release-notes-link" href="https://github.com/nasiropintu/fold/blob/main/THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener noreferrer">
+            View direct dependency notices <ExternalLink size={12} />
+          </a>
         </div>
 
         {/* Footer Guarantee */}
         <div className="about-modal-footer">
           <ShieldCheck size={14} className="privacy-badge-icon" />
           <span>
-            <strong>Privacy:</strong> Supported document workflows run locally in this web preview. Fold does not require an account. Review the privacy policy before a native release; no native binaries are currently available.
+            <strong>Privacy note:</strong> Fold does not require an account. Supported PDF operations in the web and Windows previews are designed to run locally; temporary storage may be used during processing. Android is not released yet.
           </span>
         </div>
       </div>

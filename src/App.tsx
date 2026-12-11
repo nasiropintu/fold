@@ -318,7 +318,7 @@ export default function App() {
         <button
           className="creator-sidebar-pill"
           onClick={() => setAboutOpen(true)}
-          title="View Creator & AI Collaboration Credits"
+          title="About Fold, its creator, and contributors"
         >
           <span className="creator-pill-heart"><Heart size={13} fill="currentColor" /></span>
           <span className="creator-pill-text">Crafted with ❤️ by <strong>NasirPintu</strong></span>
